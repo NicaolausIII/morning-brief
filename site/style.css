@@ -1,0 +1,97 @@
+:root {
+  --bg: #f7f5f0;
+  --paper: #ffffff;
+  --ink: #1c1d1f;
+  --ink-2: #4a4d52;
+  --muted: #7a7d82;
+  --rule: #e2ded5;
+  --accent: #8b1e1e;
+  --accent-soft: #f4e7e4;
+  --chip: #ece8df;
+  --link: #1d4f91;
+  --obs: #23613a;
+  --pos: #8a5a00;
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", sans-serif;
+  --serif: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181b; --paper: #1e2125; --ink: #e8e6e1; --ink-2: #c3c1bc; --muted: #8d9096;
+    --rule: #2f3338; --accent: #e07a6e; --accent-soft: #3a2624; --chip: #2a2e33; --link: #8db7ff;
+    --obs: #7fcf98; --pos: #e3b45c;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.65; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 18px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+.masthead { border-bottom: 3px double var(--ink); padding: calc(14px + env(safe-area-inset-top)) 0 10px; background: var(--bg); }
+.mast-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.masthead h1 { font-family: var(--serif); font-size: 28px; letter-spacing: 0.06em; margin: 0; font-weight: 700; }
+.dateline { margin: 2px 0 0; color: var(--ink-2); font-size: 15px; }
+.updated { margin: 0; color: var(--muted); font-size: 13px; }
+.date-pick select { font: inherit; font-size: 15px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
+
+.notice { margin: 16px 0 0; padding: 10px 14px; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 4px; font-size: 15px; }
+.kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); margin: 26px 0 8px; text-transform: uppercase; }
+.overview-text { font-family: var(--serif); font-size: 21px; line-height: 1.55; margin: 0; }
+
+.top3 ol { margin: 0; padding: 0; list-style: none; counter-reset: t; }
+.top3 li { counter-increment: t; display: grid; grid-template-columns: 30px 1fr; gap: 4px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.top3 li:first-child { border-top: 0; }
+.top3 li::before { content: counter(t); font-family: var(--serif); font-size: 24px; color: var(--accent); line-height: 1.2; }
+.top3 a { color: var(--ink); font-weight: 600; }
+.top3 .why { display: block; color: var(--ink-2); font-size: 15px; font-weight: 400; }
+
+.section-head { display: flex; justify-content: space-between; align-items: baseline; }
+#count { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.filters { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0 8px; margin: 0 -18px; padding-left: 18px; padding-right: 18px; border-bottom: 1px solid var(--rule); }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 3px 0; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 999px; border: 1px solid transparent; background: var(--chip); color: var(--ink-2); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.chip .n { opacity: 0.6; margin-left: 3px; font-size: 12px; }
+
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px 12px; margin: 14px 0; scroll-margin-top: 110px; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.tag { padding: 1px 8px; border-radius: 4px; background: var(--chip); color: var(--ink-2); }
+.tag.official { background: var(--accent-soft); color: var(--accent); }
+.tag.ongoing { border: 1px solid var(--rule); background: transparent; }
+.card-title { font-size: 19px; line-height: 1.45; margin: 4px 0 2px; font-weight: 700; }
+.orig-title { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+.orig-title:empty { display: none; }
+.card-summary { margin: 6px 0; color: var(--ink-2); font-size: 16px; }
+.card-summary .lab { font-size: 12px; color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; margin-right: 6px; white-space: nowrap; }
+.card-sources { font-size: 14px; color: var(--muted); margin: 6px 0; }
+.card-sources a { margin-right: 2px; }
+.toggle { font: inherit; font-size: 14px; color: var(--accent); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+.detail { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 6px; font-size: 16px; }
+.detail h4 { font-size: 14px; color: var(--accent); margin: 14px 0 4px; letter-spacing: 0.05em; }
+.detail p { margin: 4px 0; }
+.detail ul { margin: 4px 0; padding-left: 20px; }
+.detail li { margin: 4px 0; }
+.mk { font-size: 12px; font-weight: 700; border-radius: 3px; padding: 0 5px; margin-right: 6px; }
+.mk.obs { color: var(--obs); border: 1px solid var(--obs); }
+.mk.pos { color: var(--pos); border: 1px solid var(--pos); }
+.evidence li { list-style: none; margin-left: -20px; padding: 8px 0; border-top: 1px dashed var(--rule); }
+.evidence .src { font-size: 13px; color: var(--muted); display: block; }
+.evidence .snip { font-size: 14px; color: var(--ink-2); display: block; margin-top: 2px; }
+.nomodel { font-size: 14px; color: var(--muted); background: var(--chip); padding: 8px 10px; border-radius: 6px; }
+
+.meta-section { margin: 30px 0 60px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.meta-section summary { cursor: pointer; color: var(--ink-2); }
+.source-status { padding: 0; list-style: none; font-size: 14px; }
+.source-status li { padding: 5px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 20px 1fr; }
+.source-status .err { color: var(--accent); font-size: 12px; display: block; }
+
+@media (min-width: 760px) {
+  body { font-size: 17px; }
+  .masthead h1 { font-size: 34px; }
+  .filters { margin: 0; padding-left: 0; padding-right: 0; }
+}

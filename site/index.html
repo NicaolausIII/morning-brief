@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>全球行業晨報</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <div class="mast-row">
+      <h1>全球行業晨報</h1>
+      <label class="date-pick">
+        <span class="sr">選擇日期</span>
+        <select id="dateSelect" aria-label="選擇日期"></select>
+      </label>
+    </div>
+    <p class="dateline" id="dateline"></p>
+    <p class="updated" id="updated"></p>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div id="stale" class="notice" hidden></div>
+
+  <section class="overview" aria-labelledby="ov-h">
+    <h2 id="ov-h" class="kicker">一句話概覽</h2>
+    <p id="overview" class="overview-text">載入中…</p>
+  </section>
+
+  <section class="top3" aria-labelledby="top-h">
+    <h2 id="top-h" class="kicker">今天最值得讀的 3 件事</h2>
+    <ol id="top3"></ol>
+  </section>
+
+  <section aria-labelledby="all-h">
+    <div class="section-head">
+      <h2 id="all-h" class="kicker">今日事件 <span id="count"></span></h2>
+    </div>
+    <div class="filters" role="group" aria-label="篩選">
+      <div class="chips" id="regionChips" aria-label="地區"></div>
+      <div class="chips" id="industryChips" aria-label="行業"></div>
+    </div>
+    <div id="events"></div>
+    <p id="empty" class="muted" hidden>這個篩選條件下沒有事件。</p>
+  </section>
+
+  <section class="meta-section">
+    <details>
+      <summary>新聞來源與更新狀態</summary>
+      <p class="muted small" id="srcIntro"></p>
+      <ul id="sourceList" class="source-status"></ul>
+    </details>
+    <p class="muted small" id="refresh"></p>
+    <p class="muted small">行情：第一版未接入獨立行情來源，因此不顯示股價或指數漲跌，只說明影響途徑。</p>
+  </section>
+</main>
+
+<template id="cardTpl">
+  <article class="card">
+    <div class="card-meta"></div>
+    <h3 class="card-title"></h3>
+    <p class="orig-title"></p>
+    <p class="card-summary"></p>
+    <p class="card-sources"></p>
+    <button class="toggle" type="button" aria-expanded="false">展開分析</button>
+    <div class="detail" hidden></div>
+  </article>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>

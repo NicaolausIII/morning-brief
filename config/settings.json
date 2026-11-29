@@ -1,0 +1,16 @@
+{
+  "_說明": "一般設定。publish_time 是每天生成晨報的當地時間（可被環境變數 PUBLISH_TIME 覆蓋）。llm_provider: none / anthropic / openai（可被環境變數 LLM_PROVIDER 覆蓋）。",
+  "timezone": "America/Los_Angeles",
+  "publish_time": "07:00",
+  "lookback_hours": 28,
+  "max_events": 12,
+  "top_n": 3,
+  "min_score": 1.6,
+  "max_per_region": 4,
+  "fetch_timeout_seconds": 20,
+  "cluster_window_days": 7,
+  "llm_provider": "none",
+  "llm_model": "",
+  "llm_max_events_per_day": 12,
+  "github_repo": ""
+}
