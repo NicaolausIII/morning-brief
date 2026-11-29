@@ -6,7 +6,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from . import summarize as S
-from .classify import FALLBACK_INDUSTRY, INDUSTRIES, REGIONS
+from .classify import FALLBACK_INDUSTRY, INDUSTRIES, REGIONS, classify_event
 
 log = logging.getLogger("build")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,7 +77,8 @@ def generate_brief(conn, settings, sources, brief_date, now=None, force=False):
         weights = sorted(sources.get(s, {}).get("weight", 0.8) for s in srcs)
         regions = Counter(a["region"] for a in arts)
         inds = Counter(a["industry"] for a in arts)
-        industry = next((i for i, _ in inds.most_common() if i != FALLBACK_INDUSTRY), FALLBACK_INDUSTRY)
+        majority = next((i for i, _ in inds.most_common() if i != FALLBACK_INDUSTRY), FALLBACK_INDUSTRY)
+        industry = classify_event([(a["title"], a["summary"]) for a in arts], majority)
         score = (min(len(srcs), 6) * 1.2 + weights[-1] + 0.4 * sum(weights[:-1])
                  + (0.3 if any(a["kind"] == "official" for a in arts) else 0)
                  + (0.2 if any(a["summary"] for a in arts) else -0.2)
@@ -95,9 +96,9 @@ def generate_brief(conn, settings, sources, brief_date, now=None, force=False):
             continue
         if per_region[c["region"]] >= settings.get("max_per_region", 4):
             continue
-        if per_ind[c["industry"]] >= 4:
+        if per_ind[c["industry"]] >= settings.get("max_per_industry", 4):
             continue
-        if any(per_source[s] >= 3 for s in c["sources"]) and len(c["sources"]) == 1:
+        if any(per_source[s] >= settings.get("max_per_source", 3) for s in c["sources"]) and len(c["sources"]) == 1:
             continue
         picked.append(c)
         per_region[c["region"]] += 1

@@ -6,7 +6,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from .classify import classify
+from .classify import CLASSIFIER_VERSION, classify
 from .fetch import FetchError, http_get, normalize_url, parse_feed
 
 log = logging.getLogger("collect")
@@ -96,3 +96,22 @@ def collect(conn, run_id, sources, timeout=20, max_age_days=10, fetcher=None):
                      (run_id, src["id"], now_iso, "ok", len(items), new))
     conn.commit()
     return stats
+
+
+def reclassify_if_needed(conn, sources):
+    """分類規則改版時，把資料庫裡所有文章重新分類一次（只在版本號變動時執行）。"""
+    row = conn.execute("SELECT value FROM meta WHERE key='classifier_version'").fetchone()
+    if row and row["value"] == CLASSIFIER_VERSION:
+        return 0
+    n = 0
+    for a in conn.execute("SELECT id, source_id, title, summary FROM articles").fetchall():
+        src = sources.get(a["source_id"], {"region": None})
+        region, industry, relevant = classify(a["title"], a["summary"] or "", src)
+        conn.execute("UPDATE articles SET region=?, industry=?, relevant=? WHERE id=?",
+                     (region, industry, 1 if relevant else 0, a["id"]))
+        n += 1
+    conn.execute("INSERT INTO meta(key, value) VALUES ('classifier_version', ?) "
+                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (CLASSIFIER_VERSION,))
+    conn.commit()
+    log.info("分類規則更新到 v%s，重新分類 %d 篇文章", CLASSIFIER_VERSION, n)
+    return n

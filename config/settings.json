@@ -3,14 +3,16 @@
   "timezone": "America/Los_Angeles",
   "publish_time": "07:00",
   "lookback_hours": 28,
-  "max_events": 12,
+  "max_events": 20,
   "top_n": 3,
   "min_score": 1.6,
-  "max_per_region": 4,
+  "max_per_region": 7,
   "fetch_timeout_seconds": 20,
   "cluster_window_days": 7,
   "llm_provider": "none",
   "llm_model": "",
   "llm_max_events_per_day": 12,
-  "github_repo": ""
+  "github_repo": "",
+  "max_per_industry": 4,
+  "max_per_source": 3
 }

@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 from . import db
 from .build import export_site, generate_brief
 from .cluster import assign_events
-from .collect import load_sources
+from .collect import load_sources, reclassify_if_needed
 from .collect import collect as do_collect
 from .summarize import get_provider
 
@@ -55,6 +55,7 @@ def main(argv=None):
 
     status, note = "ok", ""
     try:
+        reclassify_if_needed(conn, sources)
         if not args.no_collect:
             st = do_collect(conn, run_id, src_list, timeout=settings.get("fetch_timeout_seconds", 20))
             log.info("收集結果：%s", st)

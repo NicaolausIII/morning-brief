@@ -137,8 +137,9 @@ function renderChips() {
       box.append(c);
     }
   };
-  mk($("regionChips"), state.index.regions, "region");
-  mk($("industryChips"), state.index.industries, "industry");
+  const withExtras = (base, key) => base.concat([...new Set(evs.map((e) => e[key]))].filter((v) => !base.includes(v)));
+  mk($("regionChips"), withExtras(state.index.regions, "region"), "region");
+  mk($("industryChips"), withExtras(state.index.industries, "industry"), "industry");
 }
 
 function renderEvents() {
