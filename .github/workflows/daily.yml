@@ -1,0 +1,82 @@
+name: daily
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "立刻重新生成今天的晨報"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'none' }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      PUBLISH_TIME: ${{ vars.PUBLISH_TIME }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 取回資料庫
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:brief.db > data/brief.db && echo "已取回資料庫"
+          else
+            echo "第一次執行，建立新資料庫"
+          fi
+
+      - name: 收集並生成晨報
+        id: brief
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then ARGS="--force"; fi
+          python -m brief.run $ARGS || echo "failed=1" >> "$GITHUB_OUTPUT"
+
+      - name: 儲存資料庫到 data 分支
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f data/brief.db ] || exit 0
+          mkdir -p "$RUNNER_TEMP/state" && cp data/brief.db "$RUNNER_TEMP/state/"
+          cd "$RUNNER_TEMP/state"
+          git init -q && git checkout -q -b data
+          git add brief.db
+          git -c user.name="brief-bot" -c user.email="brief-bot@users.noreply.github.com" commit -qm "state $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: 回報失敗
+        if: steps.brief.outputs.failed == '1'
+        run: |
+          echo "::error::本次執行有錯誤（例如所有來源都失敗）。網頁仍顯示上一期晨報。詳見上方日誌。"
+          exit 1
